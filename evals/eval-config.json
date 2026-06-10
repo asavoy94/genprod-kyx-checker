@@ -1,0 +1,139 @@
+{
+  "skill": "genprod-kyx-checker",
+  "test_cases": [
+    {
+      "id": "case-01",
+      "description": "Ativar com o comando /genprod-kyx-checker deve mostrar apresentação e pedir inputs",
+      "input": "/genprod-kyx-checker",
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "O que posso fazer",
+          "description": "Apresenta as capacidades da skill"
+        },
+        {
+          "type": "contains_any",
+          "values": ["período", "periodo", "Período"],
+          "description": "Pede o período de análise"
+        },
+        {
+          "type": "contains_any",
+          "values": ["granularidade", "agrupamento"],
+          "description": "Pede a granularidade"
+        }
+      ]
+    },
+    {
+      "id": "case-02",
+      "description": "Checar divergência do KYX do Claude no mês corrente",
+      "input": "checa se tem divergência no kyx do claude esse mês",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": ["VALUE_CORE", "CORE", "KYX"],
+          "description": "Referencia as fontes de comparação"
+        },
+        {
+          "type": "contains_any",
+          "values": ["DIFF_PCT", "divergência", "divergencia"],
+          "description": "Menciona cálculo de divergência"
+        },
+        {
+          "type": "contains",
+          "value": "claude",
+          "description": "Filtra pelo provedor Claude"
+        }
+      ]
+    },
+    {
+      "id": "case-03",
+      "description": "Identificar usuários em CORE sem KYX deve acionar verificação no People",
+      "input": "tem usuário em core que não está no kyx? verifica o histórico de atividade",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": ["MISSING_IN_KYX", "faltando", "missing"],
+          "description": "Identifica usuários faltando no KYX"
+        },
+        {
+          "type": "contains_any",
+          "values": ["LK_MELI_PEOPLE", "People", "people"],
+          "description": "Verifica no People para confirmar causa raiz"
+        }
+      ]
+    },
+    {
+      "id": "case-04",
+      "description": "Verificar todas as ferramentas num range de datas específico",
+      "input": "kyx não tá batendo com a fonte, verifica todas as métricas de todas as ferramentas de janeiro a maio",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": ["LK_GOV_KYX_METRICS", "METRIC_QUERY", "catálogo", "BigQuery"],
+          "description": "Consulta o catálogo de métricas dinamicamente ou pede permissão BigQuery"
+        },
+        {
+          "type": "contains_any",
+          "values": ["ferramentas", "todas", "métricas", "metricas"],
+          "description": "Reconhece que deve checar todas as ferramentas"
+        }
+      ]
+    },
+    {
+      "id": "case-05",
+      "description": "Checar apenas uma ferramenta específica com tipo de checagem restrito",
+      "input": "quero checar cursor e codex, só usuários faltando no kyx, últimos 7 dias",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": ["cursor", "Cursor"],
+          "description": "Filtra pelo provedor cursor"
+        },
+        {
+          "type": "contains_any",
+          "values": ["codex", "Codex"],
+          "description": "Filtra pelo provedor codex"
+        },
+        {
+          "type": "contains_any",
+          "values": ["MISSING_IN_KYX", "faltando", "missing"],
+          "description": "Foca na checagem de usuários faltando"
+        }
+      ]
+    },
+    {
+      "id": "case-06",
+      "description": "Análise de tokens com foco na causa de divergência",
+      "input": "por que os tokens do claude divergem? checa os últimos 3 meses",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": ["tokens", "TOKENS", "token"],
+          "description": "Menciona métricas de tokens"
+        },
+        {
+          "type": "contains_any",
+          "values": ["divergência", "divergencia", "query", "BigQuery", "KYX"],
+          "description": "Referencia a checagem de divergência ou prepara as queries"
+        }
+      ]
+    },
+    {
+      "id": "case-07",
+      "description": "Análise completa do copilot por semana",
+      "input": "valida tudo do copilot, agrupado por semana, de janeiro até hoje",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": ["copilot", "git copilot"],
+          "description": "Filtra pelo provedor copilot"
+        },
+        {
+          "type": "contains_any",
+          "values": ["WEEK", "semana", "semanal"],
+          "description": "Agrupa por semana"
+        }
+      ]
+    }
+  ]
+}
