@@ -64,6 +64,10 @@ apresentar as capacidades e solicitar os inputs necessários em linguagem natura
 >
 > 4. **Que tipo de checagem?** *(opcional, padrão: todas)*
 >    Ex: `só divergência de valor`, `só usuários faltando`, ou `checagem completa`
+>
+> 5. **Como quer receber o relatório final?**
+>    - `md` → arquivo `.md` salvo localmente (padrão)
+>    - `csv` → arquivo `.csv` com os dados brutos para abrir no Excel/Sheets
 
 ---
 
@@ -96,7 +100,11 @@ Perguntar ao usuário (se não informado na mensagem):
 - Se o usuário especificar uma ferramenta (ex: "só claude", "só copilot"), filtrar o METRIC_DIMENSION no Passo 2.
 - Padrão: todas as dimensões de Coding and AI Agents.
 
-Se o usuário não especificar nada, usar: período = `historico`, granularidade = `mes`, tipo = `todas`, ferramentas = todas.
+**Formato de saída:**
+- `md` → gerar arquivo `.md` com relatório completo formatado ← padrão
+- `csv` → gerar arquivo `.csv` com dados brutos (uma linha por métrica/período)
+
+Se o usuário não especificar nada, usar: período = `historico`, granularidade = `mes`, tipo = `todas`, ferramentas = todas, formato = `md`.
 
 ---
 
@@ -255,16 +263,16 @@ Para cada métrica com `|DIFF_PCT| > 0` ou `MISSING_PCT > 0`, consolidar as caus
 
 ### Passo 8 — Relatório final para o usuário
 
-Apresentar em três blocos:
+Montar o conteúdo do relatório em três blocos e exportar no formato escolhido no Passo 1.
 
 ---
 
 **BLOCO 1 — Divergências de valor (CORE vs KYX)**
 ```
-metric_id | metric_name            | ferramenta | período  | CORE  | KYX   | DIFF  | DIFF%  | status
-----------+------------------------+------------+----------+-------+-------+-------+--------+-------
-1566      | ACTIVE_FLAG_CLAUDECODE | claude     | 2026-01  | 1.250 | 1.230 | +20   | +1.63% | 🟡
-1575      | TOKENS_INPUT_ALL       | claude     | 2026-01  | 98.2M | 98.1M | +0.1M | +0.10% | 🟢
+metric_id | metric_name            | ferramenta | período  | CORE          | KYX           | DIFF       | DIFF%  | status
+----------+------------------------+------------+----------+---------------+---------------+------------+--------+-------
+1566      | ACTIVE_FLAG_CLAUDECODE | claude     | 2026-01  | 1250          | 1230          | +20        | +1.63% | 🟡
+1575      | TOKENS_INPUT_CLAUDE    | claude     | 2026-01  | 1223946985    | 1223946985    | 0          | 0.00%  | 🟢
 ```
 
 **BLOCO 2 — Usuários faltando no KYX + verificação People**
@@ -310,3 +318,38 @@ metric_id | username    | people_status | root_cause          | kyx_bug | days_a
 | 🔴 CRÍTICO | > 5%                              |
 | 🟡 ALERTA  | entre 1% e 5%                     |
 | 🟢 OK      | ≤ 1%                              |
+
+---
+
+### Exportar relatório
+
+Após montar os três blocos, salvar o arquivo localmente e confirmar o caminho ao usuário.
+
+**Se formato = `md`:**
+
+Salvar em `~/Downloads/kyx-checker-{DATE_START}-{DATE_END}.md` com o conteúdo completo dos Blocos 1, 2 e 3 formatados em Markdown.
+
+**Se formato = `csv`:**
+
+Gerar dois arquivos:
+1. `~/Downloads/kyx-checker-valores-{DATE_START}-{DATE_END}.csv` — uma linha por métrica/período com colunas:
+   `metric_id,metric_name,ferramenta,periodo,value_core,value_kyx,diff,diff_pct,status`
+2. `~/Downloads/kyx-checker-missing-users-{DATE_START}-{DATE_END}.csv` — uma linha por usuário faltando com colunas:
+   `metric_id,username,people_status,root_cause,kyx_bug,days_active`
+
+Usar o Write tool para criar os arquivos. Confirmar ao usuário: `"✅ Relatório salvo em ~/Downloads/kyx-checker-..."`.
+
+---
+
+## 🔑 Regras de Ouro
+
+1. **Números SEMPRE abertos — nunca abreviar com K ou M.**
+   Escrever `1250` e não `1.25K`. Escrever `1223946985` e não `1.2B` ou `1.2B tokens`.
+   O usuário precisa ver o número exato para calcular diferenças e confirmar divergências.
+   Esta regra se aplica a VALUE_CORE, VALUE_KYX, DIFF e a qualquer número no relatório.
+
+2. **MCP calls são GATES** — chamar BigQuery antes de qualquer resposta sobre dados.
+
+3. **Erros do BigQuery são FINAIS** — nunca inventar dados se a query falhar.
+
+4. **Sempre exportar o arquivo** — nunca apenas mostrar na tela sem salvar.
