@@ -268,11 +268,19 @@ Montar o conteúdo do relatório em três blocos e exportar no formato escolhido
 ---
 
 **BLOCO 1 — Divergências de valor (CORE vs KYX)**
+
+> **Convenção de sinal do DIFF:**
+> - DIFF = KYX - CORE
+> - **Negativo** (ex: -200) → KYX está FALTANDO 200 em relação ao CORE
+> - **Positivo** (ex: +200) → KYX tem 200 a MAIS que o CORE
+> - **Zero** → perfeito alinhamento
+
 ```
-metric_id | metric_name            | ferramenta | período  | CORE          | KYX           | DIFF       | DIFF%  | status
-----------+------------------------+------------+----------+---------------+---------------+------------+--------+-------
-1566      | ACTIVE_FLAG_CLAUDECODE | claude     | 2026-01  | 1250          | 1230          | +20        | +1.63% | 🟡
-1575      | TOKENS_INPUT_CLAUDE    | claude     | 2026-01  | 1223946985    | 1223946985    | 0          | 0.00%  | 🟢
+metric_id | metric_name            | ferramenta | período  | CORE          | KYX           | DIFF (KYX-CORE) | DIFF%  | status
+----------+------------------------+------------+----------+---------------+---------------+-----------------+--------+-------
+1566      | ACTIVE_FLAG_CLAUDECODE | claude     | 2026-01  | 1250          | 1230          | -20             | -1.60% | 🔴
+1575      | TOKENS_INPUT_CLAUDE    | claude     | 2026-01  | 1223946985    | 1223946985    | 0               | 0.00%  | 🟢
+1567      | ACTIVE_LICENSE_CLAUDE  | claude     | 2026-01  | 66967         | 68095         | +1128           | +1.68% | 🔴
 ```
 
 **BLOCO 2 — Usuários faltando no KYX + verificação People**
@@ -291,9 +299,9 @@ metric_id | username    | people_status | root_cause          | kyx_bug | days_a
 ║  Granularidade: {GRANULARITY}  |  Ferramentas: {TOOLS}
 ╠══════════════════════════════════════════════════════╣
 ║  DIVERGÊNCIAS DE VALOR
-║    🟢 OK (≤1%)        : N métricas
-║    🟡 Alerta (1-5%)   : N métricas
-║    🔴 Crítico (>5%)   : N métricas
+║    🟢 OK (DIFF=0)     : N métricas
+║    🟡 Alerta (0<|%|≤1%): N métricas
+║    🔴 Crítico (|%|>1%) : N métricas
 ╠══════════════════════════════════════════════════════╣
 ║  USUÁRIOS FALTANDO NO KYX
 ║    Total missing      : N usuários
@@ -313,11 +321,11 @@ metric_id | username    | people_status | root_cause          | kyx_bug | days_a
 
 **Escala de severidade:**
 
-| Status   | Critério para DIFF_PCT ou MISSING_PCT |
-|----------|---------------------------------------|
-| 🔴 CRÍTICO | > 5%                              |
-| 🟡 ALERTA  | entre 1% e 5%                     |
-| 🟢 OK      | ≤ 1%                              |
+| Status | Critério | Significado |
+|---|---|---|
+| 🟢 OK | DIFF = 0 exato | Alinhamento perfeito — zero divergência |
+| 🟡 ALERTA | 0 < \|DIFF_PCT\| ≤ 1% | Qualquer divergência, mesmo que mínima |
+| 🔴 CRÍTICO | \|DIFF_PCT\| > 1% | Divergência relevante — requer investigação |
 
 ---
 
@@ -348,8 +356,17 @@ Usar o Write tool para criar os arquivos. Confirmar ao usuário: `"✅ Relatóri
    O usuário precisa ver o número exato para calcular diferenças e confirmar divergências.
    Esta regra se aplica a VALUE_CORE, VALUE_KYX, DIFF e a qualquer número no relatório.
 
-2. **MCP calls são GATES** — chamar BigQuery antes de qualquer resposta sobre dados.
+2. **DIFF = KYX - CORE — sempre.**
+   Negativo = KYX está faltando dados (ex: -200 → faltam 200 no KYX).
+   Positivo = KYX tem dados a mais (ex: +200 → KYX tem 200 a mais que o CORE).
+   NUNCA inverter o sinal. A query deve calcular `KYX - CORE`, não `CORE - KYX`.
 
-3. **Erros do BigQuery são FINAIS** — nunca inventar dados se a query falhar.
+3. **Verde APENAS quando DIFF = 0 exato.**
+   Qualquer divergência, mesmo 1 registro ou 0.01%, já é 🟡 ALERTA.
+   Acima de 1%: 🔴 CRÍTICO. Não existe "praticamente zero" — ou é zero ou não é.
 
-4. **Sempre exportar o arquivo** — nunca apenas mostrar na tela sem salvar.
+4. **MCP calls são GATES** — chamar BigQuery antes de qualquer resposta sobre dados.
+
+5. **Erros do BigQuery são FINAIS** — nunca inventar dados se a query falhar.
+
+6. **Sempre exportar o arquivo** — nunca apenas mostrar na tela sem salvar.
