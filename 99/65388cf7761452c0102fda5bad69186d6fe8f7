@@ -1,0 +1,22 @@
+skill.md
+  s_c4aa30acc5ba13::t_27c10af824ca4d 271-277,279-283
+  s_c4aa30acc5ba13::t_1b25f1308e9971 302-304
+  s_c4aa30acc5ba13::t_08b2e7a8a58511 324-328
+  s_c4aa30acc5ba13::t_23b89e3ca56006 359-368,370,372
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.6",
+  "base_commit_sha": "9965388cf7761452c0102fda5bad69186d6fe8f7",
+  "prompts": {},
+  "sessions": {
+    "s_c4aa30acc5ba13": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c87e823e-50e4-4c26-9253-fb8a07e3b1cb",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Augusto Savoy Correa Leite <augusto.leite@mercadolivre.com>"
+    }
+  }
+}
